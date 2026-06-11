@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriSmart - Pengaruh Buah & Kalkulator Kesehatan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], },
+                    colors: {
+                        brand: { 50: '#f0fdf4', 100: '#dcfce7', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d', },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-transition { transition: all 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-40 backdrop-blur-md bg-white/90 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-brand-600 text-white p-2.5 rounded-2xl shadow-lg shadow-brand-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-leaf text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-extrabold text-slate-900 tracking-tight">Nutri<span class="text-brand-600">Smart</span></span>
+                        <p class="text-[10px] sm:text-xs text-slate-500 font-medium">Nutrisi Pintar untuk Tubuh Sehat</p>
+                    </div>
+                </div>
+                
+                <nav class="hidden md:flex space-x-1 bg-slate-100 p-1.5 rounded-xl">
+                    <button onclick="switchTab('explorer')" id="nav-explorer" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-white text-brand-700 shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass mr-2"></i>Eksplorasi Buah
+                    </button>
+                    <button onclick="switchTab('conditions')" id="nav-conditions" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200">
+                        <i class="fa-solid fa-heart-pulse mr-2"></i>Penyakit & Buah
+                    </button>
+                    <button onclick="switchTab('bmi-calc')" id="nav-bmi-calc" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200">
+                        <i class="fa-solid fa-calculator mr-2"></i>Kalkulator IMT
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="md:hidden bg-white border-b border-slate-100 p-2 flex justify-around sticky top-16 z-30 shadow-sm">
+        <button onclick="switchTab('explorer')" id="mobile-nav-explorer" class="mobile-tab-btn flex flex-col items-center flex-1 py-1 text-brand-600 text-xs font-bold">
+            <i class="fa-solid fa-magnifying-glass text-lg mb-1"></i>Eksplorasi
+        </button>
+        <button onclick="switchTab('conditions')" id="mobile-nav-conditions" class="mobile-tab-btn flex flex-col items-center flex-1 py-1 text-slate-500 text-xs font-medium">
+            <i class="fa-solid fa-heart-pulse text-lg mb-1"></i>Penyakit
+        </button>
+        <button onclick="switchTab('bmi-calc')" id="mobile-nav-bmi-calc" class="mobile-tab-btn flex flex-col items-center flex-1 py-1 text-slate-500 text-xs font-medium">
+            <i class="fa-solid fa-calculator text-lg mb-1"></i>Kalkulator IMT
+        </button>
+    </div>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div class="bg-gradient-to-r from-brand-800 to-emerald-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
+            <div class="absolute right-0 bottom-0 top-0 opacity-10 pointer-events-none flex items-center justify-center">
+                <i class="fa-solid fa-seedling text-[200px] rotate-12"></i>
+            </div>
+            <div class="max-w-2xl relative z-10">
+                <span class="bg-brand-500/30 text-brand-200 border border-brand-500/20 text-xs font-extrabold uppercase px-3 py-1.5 rounded-full tracking-wider">Edisi Edukasi Nutrisi</span>
+                <h1 class="text-3xl sm:text-4xl font-black tracking-tight mt-4 leading-tight">Pengaruh Konsumsi Buah terhadap Penyakit Kronis</h1>
+                <p class="text-emerald-100/90 mt-2 text-sm sm:text-base leading-relaxed">
+                    Setiap buah memiliki kandungan alami unik. Temukan kecocokan konsumsi buah terbaik untuk penderita <strong>Asam Urat</strong>, <strong>Hipertensi</strong>, <strong>Diabetes</strong>, <strong>Gangguan Ginjal</strong>, dan <strong>Kolesterol</strong>.
+                </p>
+            </div>
+        </div>
+
+        <section id="tab-explorer" class="tab-content space-y-8">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="relative flex-1">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="fruit-search-input" onkeyup="filterFruits()" placeholder="Cari buah berdasarkan nama..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm transition-all">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterByCondition('all')" id="filter-btn-all" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-bold border transition-all duration-200 bg-brand-600 text-white border-brand-600 shadow-sm">
+                            Semua Buah
+                        </button>
+                        <button onclick="filterByCondition('asam-urat')" id="filter-btn-asam-urat" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-200">
+                            Aman Asam Urat
+                        </button>
+                        <button onclick="filterByCondition('hipertensi')" id="filter-btn-hipertensi" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-200">
+                            Aman Hipertensi
+                        </button>
+                        <button onclick="filterByCondition('diabetes')" id="filter-btn-diabetes" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-200">
+                            Aman Diabetes
+                        </button>
+                        <button onclick="filterByCondition('ginjal')" id="filter-btn-ginjal" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-200">
+                            Aman Ginjal
+                        </button>
+                        <button onclick="filterByCondition('kolesterol')" id="filter-btn-kolesterol" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-200">
+                            Anti Kolesterol
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center">
+                    <i class="fa-solid fa-basket-shopping text-brand-600 mr-2.5"></i>Daftar 15 Buah Pilihan NutriSmart
+                </h2>
+                <div id="fruits-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                </div>
+                <div id="no-fruits-found" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="text-slate-300 text-5xl mb-4">
+                        <i class="fa-regular fa-face-frown"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700">Buah tidak ditemukan</h3>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-conditions" class="tab-content hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-xl font-bold">AU</div>
+                        <h3 class="text-lg font-black text-slate-900">Asam Urat (Gout)</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">Pilih buah tinggi Vitamin C untuk melarutkan kristal asam urat, namun batasi buah yang terlampau tinggi gula fruktosa.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xl font-bold">HP</div>
+                        <h3 class="text-lg font-black text-slate-900">Hipertensi (Darah Tinggi)</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">Kalium membantu relaksasi pembuluh darah. Buah seperti Pisang dan Semangka sangat direkomendasikan.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">DB</div>
+                        <h3 class="text-lg font-black text-slate-900">Diabetes Melitus</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">Makan buah utuh yang kaya serat dan memiliki Indeks Glikemik (GI) rendah.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl font-bold">GJ</div>
+                        <h3 class="text-lg font-black text-slate-900">Penyakit Ginjal Kronis</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">Hati-hati dengan buah tinggi Kalium (seperti Alpukat & Pisang), dapat menumpuk dan berbahaya bagi jantung penderita ginjal.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-bmi-calc" class="tab-content hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center">
+                        <i class="fa-solid fa-weight-scale text-brand-600 mr-2.5"></i>Kalkulator IMT & Analisis Buah
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Tinggi Badan (cm)</label>
+                            <input type="number" id="bmi-height" value="165" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Berat Badan (kg)</label>
+                            <input type="number" id="bmi-weight" value="60" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-3">Kondisi Medis Saat Ini:</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-semibold"><input type="checkbox" id="check-gout" class="mr-2">Asam Urat</label>
+                                <label class="flex items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-semibold"><input type="checkbox" id="check-hyper" class="mr-2">Hipertensi</label>
+                                <label class="flex items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-semibold"><input type="checkbox" id="check-diab" class="mr-2">Diabetes</label>
+                                <label class="flex items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-semibold"><input type="checkbox" id="check-kidney" class="mr-2">Gangguan Ginjal</label>
+                                <label class="flex items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-semibold"><input type="checkbox" id="check-cholesterol" class="mr-2">Kolesterol</label>
+                            </div>
+                        </div>
+                        <button onclick="calculateBMI()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 mt-4 rounded-xl shadow-lg transition-all text-sm">Hitung & Analisis</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-6">
+                    <div id="bmi-placeholder" class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm text-center py-20">
+                        <i class="fa-solid fa-laptop-medical text-3xl text-slate-300 mb-4"></i>
+                        <h3 class="text-base font-bold text-slate-700">Hasil Analisis Belum Dihitung</h3>
+                    </div>
+
+                    <div id="bmi-result-screen" class="hidden space-y-6">
+                        <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex justify-between items-center">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Skor IMT</span>
+                                <div class="flex items-baseline space-x-2"><span id="bmi-score-value" class="text-5xl font-black text-brand-600">21.5</span></div>
+                                <div id="bmi-status-badge" class="mt-2 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold">
+                                    <span id="bmi-status-text">NORMAL</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+                            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Rekomendasi Terapi Buah Personal</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
+                                    <span class="text-xs font-extrabold uppercase text-emerald-800">✓ Sangat Baik</span>
+                                    <ul id="rec-fruits-list" class="mt-3 space-y-2"></ul>
+                                </div>
+                                <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-100">
+                                    <span class="text-xs font-extrabold uppercase text-amber-800">! Batasi Porsi</span>
+                                    <ul id="limit-fruits-list" class="mt-3 space-y-2"></ul>
+                                </div>
+                                <div class="bg-red-50/50 p-4 rounded-xl border border-red-100">
+                                    <span class="text-xs font-extrabold uppercase text-red-800">✗ Hindari</span>
+                                    <ul id="avoid-fruits-list" class="mt-3 space-y-2"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="fruit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 bg-black/20 hover:bg-black/40 text-white w-8 h-8 rounded-full flex items-center justify-center z-10"><i class="fa-solid fa-xmark"></i></button>
+            <div id="modal-content">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database 15 Buah Utama
+        const fruitsData = [
+            {
+                id: "apel", name: "Apel", latin: "Malus domestica",
+                image: "apel Image.jpeg", fallback: "https://images.unsplash.com/photo-1560806887-1e4cd0b6fc6c?w=150&q=80",
+                benefits: "Mengandung serat larut pektin dosis tinggi, efektif menurunkan kadar kolesterol jahat.",
+                gula: "Rendah", kalium: "Rendah",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Asam malat menetralisir asam urat." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Polifenol menstabilkan pembuluh darah." },
+                    diab: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Indeks glikemik rendah (GI ~ 38)." },
+                    kidney: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Rendah kalium, sangat aman untuk ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Pektin mengikat lipid kolesterol di usus." }
+                }
+            },
+            {
+                id: "pisang", name: "Pisang", latin: "Musa acuminata",
+                image: "pisang Image.jpeg", fallback: "https://images.unsplash.com/photo-1571501474355-964279b972e2?w=150&q=80",
+                benefits: "Sumber energi instan, vitamin B6, dan kalium melimpah untuk stabilitas elektrolit tubuh.",
+                gula: "Sedang", kalium: "Tinggi",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Bebas purin alami." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Kaya kalium aktif menurunkan tekanan darah." },
+                    diab: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "GI sedang, jangan konsumsi yang terlalu matang." },
+                    kidney: { status: "Hindari", class: "bg-red-100 text-red-800", note: "Tinggi kalium (358mg), rentan memberatkan fungsi ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Serat larut membantu pembuangan empedu kotor." }
+                }
+            },
+            {
+                id: "jeruk", name: "Jeruk", latin: "Citrus sinensis",
+                image: "jeruk Image.jpeg", fallback: "https://images.unsplash.com/photo-1582979512210-99b6a53386f9?w=150&q=80",
+                benefits: "Juara kandungan Vitamin C dan hesperidin, berperan kuat sebagai imunomodulator.",
+                gula: "Sedang", kalium: "Sedang",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Vitamin C memicu sekresi urat via urin." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Mendukung fungsi kapiler darah." },
+                    diab: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Hindari di-jus, makanlah utuh berserat." },
+                    kidney: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Kadar kalium menengah, batasi jumlah porsi." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Serat hesperidin memperbaiki profil lipid darah." }
+                }
+            },
+            {
+                id: "semangka", name: "Semangka", latin: "Citrullus lanatus",
+                image: "semangka Image.jpeg", fallback: "https://images.unsplash.com/photo-1582281268143-58079cc7475f?w=150&q=80",
+                benefits: "Hidrasi kilat dengan 92% air dan L-Citrulline yang memperlancar sirkulasi oksida nitrat pembuluh darah.",
+                gula: "Sedang", kalium: "Rendah",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Diuretik alami yang membantu pembuangan limbah tubuh." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "L-citrulline sangat ampuh melebarkan pembuluh arteri." },
+                    diab: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Beban Glikemik cukup tinggi, konsumsi seperlunya." },
+                    kidney: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Kalium relatif rendah, tidak membebani filter ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Likopen mencegah plak oksidasi lemak jahat." }
+                }
+            },
+            {
+                id: "alpukat", name: "Alpukat", latin: "Persea americana",
+                image: "alpukat Image.jpeg", fallback: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=150&q=80",
+                benefits: "Mengandung lemak sehat tak jenuh tunggal (MUFA) yang efektif menurunkan resiko jantung.",
+                gula: "Rendah", kalium: "Tinggi",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Lemak sehat aktif meredakan bengkak sendi urat." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Melenturkan dinding arteri secara efektif." },
+                    diab: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Gula karbohidrat terlarut sangat minim." },
+                    kidney: { status: "Hindari", class: "bg-red-100 text-red-800", note: "Tinggi kalium ekstrem (485mg), pantangan bagi penyakit ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "MUFA membasmi tumpukan kolesterol LDL merugikan." }
+                }
+            },
+            {
+                id: "stroberi", name: "Stroberi", latin: "Fragaria ananassa",
+                image: "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=150&q=80", fallback: "https://placehold.co/150x150/e2e8f0/475569?text=Stroberi",
+                benefits: "Kaya antosianin dan Vitamin C penangkal kerusakan oksidatif mikrovaskular.",
+                gula: "Rendah", kalium: "Rendah",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Menurunkan indikasi inflamasi sendi asam urat akut." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Membantu menstabilkan sirkulasi darah harian." },
+                    diab: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "GI sangat rendah dan serat pangan tinggi." },
+                    kidney: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Rendah potasium, direkomendasikan untuk pasien ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Antioksidannya mencegah oksidasi plak kolesterol." }
+                }
+            },
+            {
+                id: "nanas", name: "Nanas", latin: "Ananas comosus",
+                image: "nanas Image.jpeg", fallback: "https://images.unsplash.com/photo-1550948390-6dd7fa780870?w=150&q=80",
+                benefits: "Mengandung enzim bromelain proteolitik yang efektif mencerna protein dan meredakan peradangan sendi.",
+                gula: "Tinggi", kalium: "Rendah",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Enzim Bromelain menurunkan bengkak nyeri asam urat." },
+                    hyper: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Gula fruktosa tinggi rentan memicu ketegangan darah." },
+                    diab: { status: "Hindari", class: "bg-red-100 text-red-800", note: "Gula fruktosa berlebihan sangat berbahaya bagi diabetes." },
+                    kidney: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Kandungan kalium rendah, aman untuk ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Vitamin C menurunkan tumpukan kolesterol LDL." }
+                }
+            },
+            {
+                id: "pepaya", name: "Pepaya", latin: "Carica papaya",
+                image: "pepaya Image.jpeg", fallback: "https://images.unsplash.com/photo-1517282009859-f000ec3b26af?w=150&q=80",
+                benefits: "Pencahar alami berserat tinggi, mengandung enzim papain pendukung sistem metabolisme usus besar.",
+                gula: "Sedang", kalium: "Sedang",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Vitamin C dan karotenoid menurunkan keasaman urin." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Kandungan potasium sedang mendukung jantung." },
+                    diab: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "GI menengah (~60), batasi jumlah santap." },
+                    kidney: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Memiliki kadar potasium tingkat sedang." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Mencegah oksidasi dan penempelan kolesterol jahat." }
+                }
+            },
+            {
+                id: "buahnaga", name: "Buah Naga", latin: "Hylocereus undatus",
+                image: "buahnaga Image.jpeg", fallback: "https://images.unsplash.com/photo-1527325678964-54921661f888?w=150&q=80",
+                benefits: "Rendah kalori, kaya magnesium esensial, serat larut air, serta mikronutrien zat besi pembentuk sel darah.",
+                gula: "Rendah", kalium: "Sedang",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Rendah purin, sangat aman dikonsumsi." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Membantu memperbaiki kesehatan dinding pembuluh vaskular." },
+                    diab: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Seratnya tinggi, meningkatkan sensitivitas insulin." },
+                    kidney: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Kalium menengah, batasi porsi santap harian." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Biji halusnya kaya akan asam lemak omega penangkal lemak jahat." }
+                }
+            },
+            {
+                id: "jambubiji", name: "Jambu Biji", latin: "Psidium guajava",
+                image: "jambubiji Image.jpeg", fallback: "https://images.unsplash.com/photo-1536511132770-e5058c7e8c46?w=150&q=80",
+                benefits: "Juara kandungan Vitamin C tinggi (4x jeruk), kaya serat pektin pembuang lemak cerna.",
+                gula: "Rendah", kalium: "Tinggi",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Vitamin C menetralisir kristal asam purin." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Menyeimbangkan volume natrium darah berkat kaliumnya." },
+                    diab: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Indeks glikemik rendah dan sangat berserat tinggi." },
+                    kidney: { status: "Hindari", class: "bg-red-100 text-red-800", note: "Rentan memicu hiperkalemia berbahaya pada pasien gagal ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Serat kasar membantu ekskresi kolesterol feses." }
+                }
+            },
+            {
+                id: "melon", name: "Melon", latin: "Cucumis melo",
+                image: "melon Image.jpeg", fallback: "https://images.unsplash.com/photo-1596711910815-585a9bc0ec6d?w=150&q=80",
+                benefits: "Kaya vitamin A (beta-karoten) esensial, antioksidan vit C, dan mencegah sirkulasi darah kaku.",
+                gula: "Tinggi", kalium: "Tinggi",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Membantu menetralkan derajat keasaman plasma darah." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Tinggi potasium aktif meredakan laju tekanan arteri." },
+                    diab: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Beban Glikemik rendah, namun porsikan tipis-tipis." },
+                    kidney: { status: "Hindari", class: "bg-red-100 text-red-800", note: "Sangat berbahaya bagi penyakit ginjal kronis karena tinggi kalium." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Sangat rendah lemak kolesterol." }
+                }
+            },
+            {
+                id: "pear", name: "Pir", latin: "Pyrus communis",
+                image: "pear Image.jpeg", fallback: "https://images.unsplash.com/photo-1614838615024-9b8e85eb67a9?w=150&q=80",
+                benefits: "Padat serat larut pektin dosis tinggi, efektif mengikat ampas limbah pencernaan di usus besar.",
+                gula: "Rendah", kalium: "Rendah",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Basa/alkali mempercepat sekresi asam urat limbah." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Membantu mengontrol elastisitas jantung." },
+                    diab: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Indeks glikemik bersahabat, aman dikonsumsi." },
+                    kidney: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Kadar kalium rendah, juara camilan pasien ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Seratlarut air mengurangi absorbsi lipid kolesterol." }
+                }
+            },
+            {
+                id: "mangga", name: "Mangga", latin: "Mangifera indica",
+                image: "mangga Image.jpeg", fallback: "https://images.unsplash.com/photo-1601493700631-2b16198f1f1a?w=150&q=80",
+                benefits: "Kaya akan Vitamin A esensial, vit C, serta senyawa polifenol mangiferin penghalau penuaan.",
+                gula: "Sangat Tinggi", kalium: "Sedang",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Antioksidan mangiferin menekan kerusakan oksidatif sendi urat." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Mencegah penumpukan plak pengapuran pembuluh vaskular." },
+                    diab: { status: "Hindari", class: "bg-red-100 text-red-800", note: "Gula fruktosa berlebihan sangat berbahaya bagi lonjakan glukosa darah." },
+                    kidney: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Perhatikan dosis potasiumnya saat penyakit lanjut." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Mangiferin memperbaiki profil dislipidemia hati." }
+                }
+            },
+            {
+                id: "anggur", name: "Anggur", latin: "Vitis vinifera",
+                image: "anggur Image.jpeg", fallback: "https://images.unsplash.com/photo-1596363505729-41f7813fa965?w=150&q=80",
+                benefits: "Kaya antosianin di kulitnya dan senyawa resveratrol ajaib peremaja sel tubuh alami.",
+                gula: "Tinggi", kalium: "Rendah",
+                conditions: {
+                    gout: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Gula tinggi rentan menstimulasi metabolisme zat purin." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Resveratrol melonggarkan kontraksi ketegangan pembuluh." },
+                    diab: { status: "Hindari", class: "bg-red-100 text-red-800", note: "Gula fruktosa terlarut sangat pesat memicu diabetes melitus." },
+                    kidney: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Rendah potasium, ramah pada ginjal." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Mereduksi tumpukan kotoran trigliserida lipid." }
+                }
+            },
+            {
+                id: "manggis", name: "Manggis", latin: "Garcinia mangostana",
+                image: "manggis Image.jpeg", fallback: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Mangosteens_-_Garcinia_mangostana.jpg/320px-Mangosteens_-_Garcinia_mangostana.jpg",
+                benefits: "Ratu Buah, kaya antioksidan paling kuat Xanthone dan anti-inflamasi pertahanan sel tubuh alami.",
+                gula: "Sedang", kalium: "Rendah",
+                conditions: {
+                    gout: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Xanthone menurunkan bengkak nyeri radang asam urat." },
+                    hyper: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Meredam stres oksidatif di pembuluh arteri vaskular." },
+                    diab: { status: "Batasi", class: "bg-amber-100 text-amber-800", note: "Memiliki kadar karbohidrat fruktosa menengah." },
+                    kidney: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Kalium aman terkendali, ramah pada ginjal rusak." },
+                    cholest: { status: "Aman", class: "bg-emerald-100 text-emerald-800", note: "Menghambat pembentukan peroksidasi lipid jahat kotor." }
+                }
+            }
+        ];
+
+        // System rendering Fruits to Grid
+        function renderFruitsList(fruits) {
+            const grid = document.getElementById("fruits-grid");
+            const emptyState = document.getElementById("no-fruits-found");
+            grid.innerHTML = "";
+
+            if (fruits.length === 0) {
+                emptyState.classList.remove("hidden");
+                return;
+            } else {
+                emptyState.classList.add("hidden");
+            }
+
+            fruits.forEach(fruit => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 p-5 flex flex-col justify-between group cursor-pointer hover:-translate-y-1";
+                card.onclick = () => openFruitModal(fruit.id);
+
+                const imgHtml = `<img src="${fruit.image}" alt="${fruit.name}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='${fruit.fallback}';">`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-16 h-16 bg-slate-100 rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                                ${imgHtml}
+                            </div>
+                            <span class="text-[10px] font-extrabold uppercase bg-slate-100 px-2.5 py-1 text-slate-500 rounded-full border border-slate-200">
+                                Kalium: ${fruit.kalium}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition-colors">${fruit.name}</h3>
+                        <p class="text-xs text-slate-400 italic mb-3">${fruit.latin}</p>
+                        <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-4">${fruit.benefits}</p>
+                    </div>
+                    
+                    <div class="border-t border-slate-50 pt-4 space-y-2.5">
+                        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Kesesuaian Kondisi:</span>
+                        <div class="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
+                            <div class="flex items-center justify-between px-2 py-1 rounded-md ${fruit.conditions.gout.class}">
+                                <span>Asam Urat</span><span>${fruit.conditions.gout.status === "Aman" ? "✓" : (fruit.conditions.gout.status === "Batasi" ? "!" : "✗")}</span>
+                            </div>
+                            <div class="flex items-center justify-between px-2 py-1 rounded-md ${fruit.conditions.hyper.class}">
+                                <span>Hipertensi</span><span>${fruit.conditions.hyper.status === "Aman" ? "✓" : (fruit.conditions.hyper.status === "Batasi" ? "!" : "✗")}</span>
+                            </div>
+                            <div class="flex items-center justify-between px-2 py-1 rounded-md ${fruit.conditions.diab.class}">
+                                <span>Diabetes</span><span>${fruit.conditions.diab.status === "Aman" ? "✓" : (fruit.conditions.diab.status === "Batasi" ? "!" : "✗")}</span>
+                            </div>
+                            <div class="flex items-center justify-between px-2 py-1 rounded-md ${fruit.conditions.kidney.class}">
+                                <span>Ginjal</span><span>${fruit.conditions.kidney.status === "Aman" ? "✓" : (fruit.conditions.kidney.status === "Batasi" ? "!" : "✗")}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filtering
+        function filterFruits() {
+            const query = document.getElementById("fruit-search-input").value.toLowerCase();
+            const filtered = fruitsData.filter(f => f.name.toLowerCase().includes(query));
+            renderFruitsList(filtered);
+            resetFilterButtons();
+        }
+
+        function resetFilterButtons() {
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.className = "filter-btn px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all duration-200";
+            });
+        }
+
+        function filterByCondition(condition) {
+            resetFilterButtons();
+            document.getElementById(`filter-btn-${condition}`).className = "filter-btn px-4 py-2.5 rounded-xl text-xs font-bold border transition-all duration-200 bg-brand-600 text-white border-brand-600 shadow-sm";
+            let filtered = fruitsData;
+            if (condition === 'asam-urat') filtered = fruitsData.filter(f => f.conditions.gout.status === 'Aman');
+            if (condition === 'hipertensi') filtered = fruitsData.filter(f => f.conditions.hyper.status === 'Aman');
+            if (condition === 'diabetes') filtered = fruitsData.filter(f => f.conditions.diab.status === 'Aman');
+            if (condition === 'ginjal') filtered = fruitsData.filter(f => f.conditions.kidney.status === 'Aman');
+            if (condition === 'kolesterol') filtered = fruitsData.filter(f => f.conditions.cholest.status === 'Aman');
+            renderFruitsList(filtered);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(tab => tab.classList.add("hidden"));
+            document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+            
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200");
+            document.getElementById(`nav-${tabId}`).className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-white text-brand-700 shadow-sm";
+            
+            document.querySelectorAll(".mobile-tab-btn").forEach(btn => btn.className = "mobile-tab-btn flex flex-col items-center flex-1 py-1 text-slate-500 text-xs font-medium");
+            document.getElementById(`mobile-nav-${tabId}`).className = "mobile-tab-btn flex flex-col items-center flex-1 py-1 text-brand-600 text-xs font-bold";
+        }
+
+        // Modal Display
+        function openFruitModal(id) {
+            const fruit = fruitsData.find(f => f.id === id);
+            if (!fruit) return;
+
+            const modalContent = document.getElementById("modal-content");
+            const imgHtml = `<img src="${fruit.image}" alt="${fruit.name}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='${fruit.fallback}';">`;
+
+            modalContent.innerHTML = `
+                <div class="bg-gradient-to-br from-brand-600 to-emerald-800 p-8 text-white relative">
+                    <div class="flex items-center space-x-6">
+                        <div class="w-24 h-24 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center overflow-hidden border-4 border-white/30">
+                            ${imgHtml}
+                        </div>
+                        <div>
+                            <h3 class="text-3xl font-black tracking-tight">${fruit.name}</h3>
+                            <p class="text-sm text-emerald-100 font-medium italic mt-1">${fruit.latin}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8 space-y-6">
+                    <div>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Khasiat & Nutrisi Utama</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">${fruit.benefits}</p>
+                    </div>
+                    <div class="border-t border-slate-100 pt-6">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-4">Pengaruh Medis</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col justify-between"><div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-slate-800">Asam Urat</span><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${fruit.conditions.gout.class}">${fruit.conditions.gout.status.toUpperCase()}</span></div><p class="text-xs text-slate-500">${fruit.conditions.gout.note}</p></div>
+                            <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col justify-between"><div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-slate-800">Hipertensi</span><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${fruit.conditions.hyper.class}">${fruit.conditions.hyper.status.toUpperCase()}</span></div><p class="text-xs text-slate-500">${fruit.conditions.hyper.note}</p></div>
+                            <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col justify-between"><div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-slate-800">Diabetes</span><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${fruit.conditions.diab.class}">${fruit.conditions.diab.status.toUpperCase()}</span></div><p class="text-xs text-slate-500">${fruit.conditions.diab.note}</p></div>
+                            <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col justify-between"><div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-slate-800">Ginjal</span><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${fruit.conditions.kidney.class}">${fruit.conditions.kidney.status.toUpperCase()}</span></div><p class="text-xs text-slate-500">${fruit.conditions.kidney.note}</p></div>
+                            <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 flex flex-col justify-between sm:col-span-2 md:col-span-1"><div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-slate-800">Kolesterol</span><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${fruit.conditions.cholest.class}">${fruit.conditions.cholest.status.toUpperCase()}</span></div><p class="text-xs text-slate-500">${fruit.conditions.cholest.note}</p></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById("fruit-modal");
+            modal.classList.remove("hidden");
+            setTimeout(() => modal.classList.add("opacity-100"), 50);
+        }
+        function closeModal() {
+            const modal = document.getElementById("fruit-modal");
+            modal.classList.remove("opacity-100");
+            setTimeout(() => modal.classList.add("hidden"), 150);
+        }
+
+        // Calculator Logics (REVISED CLASS BOUNDARIES)
+        function calculateBMI() {
+            const h = parseFloat(document.getElementById("bmi-height").value);
+            const w = parseFloat(document.getElementById("bmi-weight").value);
+            if (!h || !w || h<=0 || w<=0) return;
+
+            const bmi = w / ((h/100) * (h/100));
+            
+            const checks = {
+                gout: document.getElementById("check-gout").checked,
+                hyper: document.getElementById("check-hyper").checked,
+                diab: document.getElementById("check-diab").checked,
+                kidney: document.getElementById("check-kidney").checked,
+                cholest: document.getElementById("check-cholesterol").checked,
+            };
+
+            let classification = "", badgeClass = "";
+            if (bmi < 18.5) {
+                classification = "KURUS (< 18.5)"; badgeClass = "bg-blue-50 text-blue-800 border-blue-200";
+            } else if (bmi <= 22.9) {
+                classification = "NORMAL (18.5 - 22.9)"; badgeClass = "bg-emerald-50 text-emerald-800 border-emerald-200";
+            } else if (bmi <= 24.9) {
+                classification = "BERLEBIH (23.0 - 24.9)"; badgeClass = "bg-amber-50 text-amber-800 border-amber-200";
+            } else { // >= 25.0
+                classification = "OBESITAS (≥ 25.0)"; badgeClass = "bg-red-50 text-red-800 border-red-200";
+            }
+
+            let best = [], limit = [], avoid = [];
+            fruitsData.forEach(fruit => {
+                let rating = 'good';
+                for (let cond in checks) {
+                    if (checks[cond]) {
+                        if (fruit.conditions[cond].status === 'Hindari') rating = 'avoid';
+                        else if (fruit.conditions[cond].status === 'Batasi' && rating !== 'avoid') rating = 'limit';
+                    }
+                }
+                if (rating === 'good') best.push(fruit);
+                else if (rating === 'limit') limit.push(fruit);
+                else avoid.push(fruit);
+            });
+
+            // Filter out high sugar fruits for overweight or obese ratings
+            if (bmi >= 23.0) best = best.filter(f => f.gula !== 'Tinggi' && f.gula !== 'Sangat Tinggi');
+
+            document.getElementById("bmi-score-value").innerText = bmi.toFixed(1);
+            document.getElementById("bmi-status-badge").className = `mt-2 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${badgeClass}`;
+            document.getElementById("bmi-status-text").innerText = classification;
+
+            renderPersonalizedList("rec-fruits-list", best, "Cocok");
+            renderPersonalizedList("limit-fruits-list", limit, "Batasi");
+            renderPersonalizedList("avoid-fruits-list", avoid, "Hindari");
+
+            document.getElementById("bmi-placeholder").classList.add("hidden");
+            document.getElementById("bmi-result-screen").classList.remove("hidden");
+        }
+
+        function renderPersonalizedList(elementId, fruits, type) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = "";
+            if (fruits.length === 0) {
+                container.innerHTML = `<li class="text-slate-400 italic text-xs py-1">Tidak ada daftar buah dalam kategori ini.</li>`;
+                return;
+            }
+            fruits.slice(0, 6).forEach(fruit => {
+                const li = document.createElement("li");
+                li.className = "flex items-center space-x-2 py-1.5 border-b border-slate-100 last:border-0 hover:bg-slate-50 rounded px-1 cursor-pointer transition-colors";
+                li.onclick = () => openFruitModal(fruit.id);
+                
+                let icon = `<span class="text-emerald-500 font-bold ml-auto text-xs">✓ Aman</span>`;
+                if (type === 'Batasi') icon = `<span class="text-amber-500 font-bold ml-auto text-xs">! Awasi</span>`;
+                if (type === 'Hindari') icon = `<span class="text-red-500 font-bold ml-auto text-xs">✗ Bahaya</span>`;
+
+                const imgHtml = `<img src="${fruit.image}" alt="${fruit.name}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='${fruit.fallback}';">`;
+
+                li.innerHTML = `<span class="w-8 h-8 rounded-md overflow-hidden flex-shrink-0 border border-slate-200 shadow-sm">${imgHtml}</span>
+                                <span class="font-semibold text-slate-700 text-xs ml-1 truncate max-w-[80px]">${fruit.name}</span>
+                                ${icon}`;
+                container.appendChild(li);
+            });
+        }
+
+        window.onload = function() {
+            renderFruitsList(fruitsData);
+        };
+    </script>
+</body>
+</html>
